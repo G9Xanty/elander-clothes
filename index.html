@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Elander - CLOSET</title>
 
+<<<<<<< HEAD
   <!-- Fuentes pixeladas de Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 
@@ -443,18 +444,106 @@
 
   <div class="main-container">
     <!-- Header -->
+=======
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root { --bg:#0c0c0c; --panel:#1a1a1a; --green:#6b8e23; --brown:#8b4513; --red:#b22222; --txt:#e8e8e8; --muted:#a0a0a0; --border:#3d3d3d; }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body { font-family:'Press Start 2P', cursive, sans-serif; background:var(--bg); color:var(--txt); overflow-x:hidden; }
+    .retro-bg { position:fixed; inset:0; background:var(--bg); z-index:0; }
+    .main { position:relative; z-index:1; max-width:100%; margin:0 auto; padding:16px; }
+    header { background:var(--panel); border:2px var(--green); border-bottom:4px var(--green); padding:16px 0; margin-bottom:16px; }
+    .header-content { max-width:100%; margin:0 auto; padding:0 16px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .brand-title { font-size:2.5rem; font-weight:bold; color:var(--green); text-transform:uppercase; letter-spacing:2px; text-shadow:2px 2px 0 var(--brown), 4px 4px 0 var(--bg); margin:0; }
+    .slogan { font-size:0.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:3px; }
+    .products-grid { display:grid; gap:12px; }
+    @media (min-width:640px) { .products-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (min-width:768px) { .products-grid { grid-template-columns:repeat(3,1fr); } }
+    .product-card { background:var(--panel); border:2px var(--border); border-top:4px var(--green); border-left:4px var(--green); overflow:hidden; transition:all 0.15s ease; }
+    .product-card:hover { border-color:var(--red); }
+    .product-card:active { transform:translate(2px,2px); border-color:var(--brown); }
+    .product-image { width:100%; aspect-ratio:4/5; background:var(--border); overflow:hidden; }
+    .product-image img { width:100%; height:100%; object-fit:cover; display:block; }
+    .product-info { padding:8px 6px; }
+    .product-name { font-size:0.55rem; color:var(--txt); text-align:center; margin:4px 0; line-height:1.2; min-height:2.4em; }
+    .product-price { font-size:0.6rem; color:var(--red); text-align:center; font-weight:bold; margin:4px 0; display:block; }
+    .btn-retro { display:inline-block; padding:6px 12px; background:var(--green); color:var(--bg); font-family:'Press Start 2P', cursive; font-size:0.45rem; text-transform:uppercase; letter-spacing:1px; border:2px var(--green); border-top:4px var(--brown); border-left:4px var(--brown); cursor:pointer; min-width:100%; text-align:center; transition:all 0.1s ease; }
+    .btn-retro:hover { background:var(--brown); border-color:var(--brown); }
+    .btn-retro:active { transform:translate(2px,2px); box-shadow:inset 2px 2px 0 var(--bg); }
+    .btn-whatsapp { display:inline-block; padding:6px 12px; background:var(--red); color:var(--bg); font-family:'Press Start 2P', cursive; font-size:0.45rem; text-transform:uppercase; letter-spacing:1px; border:2px var(--red); border-top:4px solid #fff; border-left:4px solid #fff; cursor:pointer; min-width:100%; text-align:center; margin-top:8px; }
+    .btn-whatsapp:hover { background:#fff; color:var(--red); }
+    .btn-whatsapp:active { transform:translate(2px,2px); box-shadow:inset 2px 2px 0 var(--bg); }
+    /* SIN enlace interactivo de Instagram - solo texto */
+    .footer-texto { display:inline-block; padding:6px 12px; background:var(--green); color:var(--bg); font-family:'Press Start 2P', cursive; font-size:0.45rem; text-transform:uppercase; letter-spacing:1px; border:2px var(--green); border-top:4px var(--brown); border-left:4px var(--brown); }
+    .footer-texto:hover { background:var(--brown); border-color:var(--brown); }
+    .fade-in { animation:fadeIn 0.5s ease-out forwards; opacity:0; }
+    @keyframes fadeIn { to { opacity:1; } }
+    .product-card:nth-child(1) { animation-delay:0.1s; }
+    .product-card:nth-child(2) { animation-delay:0.2s; }
+    .product-card:nth-child(3) { animation-delay:0.3s; }
+    .product-card:nth-child(4) { animation-delay:0.4s; }
+    .product-card:nth-child(5) { animation-delay:0.5s; }
+    .product-card:nth-child(6) { animation-delay:0.6s; }
+    @media (prefers-reduced-motion:reduce) { .fade-in { animation:none; opacity:1; } }
+    @media (max-width:640px) { .modal-content { margin:16px; border-width:3px; } .modal-main-image { height:200px; } .modal-thumbnails { grid-template-columns:repeat(2,1fr); gap:2px; padding:4px; } .modal-thumbnail { aspect-ratio:3/2; } }
+    /* Modal profesional */
+    .product-modal { position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:200; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .modal-content { background:var(--panel); border:4px var(--green); border-radius:0; width:95vw; max-width:400px; max-height:80vh; overflow:auto; animation:modalIn 0.3s ease-out; display:flex; flex-direction:column; }
+    @keyframes modalIn { from{opacity:0; transform:scale(0.95) translateY(20px); } to{opacity:1; transform:scale(1) translateY(0); } }
+    .modal-gallery { background:var(--bg); }
+    .modal-main-image { width:100%; height:200px; background:var(--border); overflow:hidden; }
+    .modal-main-image img { width:100%; height:100%; object-fit:cover; display:block; }
+    .modal-thumbnails { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; padding:4px; background:var(--panel); border-top:1px var(--border); }
+    .modal-thumbnail { width:100%; aspect-ratio:3/2; object-fit:cover; cursor:pointer; border:2px var(--border); transition:border-color 0.15s ease; }
+    .modal-thumbnail.active { border-color:var(--green); }
+    .modal-info { padding:20px; }
+    .modal-product-name { font-size:1.25rem; font-weight:bold; color:var(--green); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+    .modal-product-price { font-size:1rem; color:var(--red); font-weight:bold; margin-bottom:20px; display:block; }
+    .modal-specs { background:var(--bg); padding:12px 16px; border-top:2px var(--green); border-bottom:2px var(--green); }
+    .specs-row { display:flex; justify-content:space-between; margin:6px 0; font-size:0.65rem; word-break:break-word; }
+    .specs-label { color:var(--muted); }
+    .specs-value { color:var(--txt); }
+    .modal-whatsapp-btn { width:100%; padding:14px 20px; background:var(--red); color:var(--bg); font-family:'Press Start 2P', cursive; font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; border:2px var(--red); border-top:4px solid #fff; border-left:4px solid #fff; cursor:pointer; font-weight:bold; margin-top:20px; transition:all 0.15s ease; }
+    .modal-whatsapp-btn:hover { background:#fff; color:var(--red); }
+    .modal-whatsapp-btn:active { transform:translate(2px,2px); box-shadow:inset 2px 2px 0 var(--bg); }
+    .modal-close { position:absolute; top:12px; right:16px; width:24px; height:24px; background:transparent; border:2px var(--muted); color:var(--muted); font-family:'Press Start 2P', cursive; font-size:0.5rem; cursor:pointer; }
+    .modal-close:hover { background:var(--red); border-color:var(--red); color:var(--bg); }
+    .modal-open { overflow:hidden; }
+    .footer-texto { display:inline-block; padding:6px 12px; background:var(--green); color:var(--bg); font-family:'Press Start 2P', cursive; font-size:0.45rem; text-transform:uppercase; letter-spacing:1px; border:2px var(--green); border-top:4px var(--brown); border-left:4px var(--brown); }
+    .footer-texto:hover { background:var(--brown); border-color:var(--brown); }
+    .fade-in { animation:fadeIn 0.5s ease-out forwards; opacity:0; }
+    @keyframes fadeIn { to { opacity:1; } }
+    .product-card:nth-child(1) { animation-delay:0.1s; }
+    .product-card:nth-child(2) { animation-delay:0.2s; }
+    .product-card:nth-child(3) { animation-delay:0.3s; }
+    .product-card:nth-child(5) { animation-delay:0.5s; }
+    .product-card:nth-child(6) { animation-delay:0.6s; }
+    @media (prefers-reduced-motion:reduce) { .fade-in { animation:none; opacity:1; } }
+  </style>
+</head>
+<body>
+  <div class="retro-bg"></div>
+  <div class="main">
+>>>>>>> 9ef8cac3324b199d9d7541b5bb20030bf5e32cde
     <header>
       <div class="header-content">
         <h1 class="brand-title">Elander</h1>
         <p class="slogan">CLOSET</p>
       </div>
     </header>
+<<<<<<< HEAD
 
     <!-- Sección de Productos -->
+=======
+>>>>>>> 9ef8cac3324b199d9d7541b5bb20030bf5e32cde
     <section id="products-section" class="fade-in">
       <div class="products-grid" id="product-grid">
       </div>
     </section>
+<<<<<<< HEAD
 
     <!-- Modal Ficha Producto (Profesional) -->
     <div class="product-modal" id="product-modal">
@@ -681,6 +770,50 @@
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
       });
+=======
+    <div class="product-modal" id="product-modal">
+      <div class="modal-content" id="modal-content">
+        <!-- JS insertará aquí -->
+      </div>
+    </div>
+    <footer>
+      <div class="footer-content">
+        <span class="footer-texto">SÍGUENOS EN INSTAGRAM</span>
+      </div>
+    </footer>
+  </div>
+  <script>
+    const products = [
+      { name:"Camisa Linen", price:"₡89.000", img:"https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+1", imgs:["https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+1","https://via.placeholder.com/400x500/3498db/ecf0f1?text=Camisa+2"], specs:"100% Lino • Importado • Color Verde Oliva • Tallas S-M-L" },
+      { name:"Vestido Fluido", price:"₡125.000", img:"https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+2", imgs:["https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+2","https://via.placeholder.com/400x500/8e44ad/ecf0f1?text=Vestido+2"], specs:"Algodón 100% • Fluido • Estampado Floral • Largo Rodilla • Color Negro" },
+      { name:"Suéter Merino", price:"₡69.000", img:"https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+3", imgs:["https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+3","https://via.placeholder.com/400x500/e74c3c/ecf0f1?text=Suéter+2"], specs:"Merino 100% • Tejido a mano • Color Crema • Cuello Redondo" },
+      { name:"Pantalón Cargamento", price:"₡79.000", img:"https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+4", imgs:["https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+4","https://via.placeholder.com/400x500/f1c40f/ecf0f1?text=Pantalón+2"], specs:"Algodón • Múltiples Bolsillos • Cintura Ajustable • Color Khaki" },
+      { name:"Blusa Encaje", price:"₡95.000", img:"https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+5", imgs:["https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+5","https://via.placeholder.com/400x500/9b59b6/ecf0f1?text=Blusa+2"], specs:"Algodón • Encaje • Mangas Largas • Color Mostaza • Delicado" },
+      { name:"Chaqueta Corte Sutil", price:"₡145.000", img:"https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+6", imgs:["https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Prenda+6","https://via.placeholder.com/400x500/1abc9c/ecf0f1?text=Chaqueta+2"], specs:"Poliéster • Corte Sutil • Cierre Botones • Color Gris • Estacional" }
+    ];
+    const grid = document.getElementById('product-grid');
+    // Product data available globally
+    function openModal(i) {
+      const p = products[i];
+      const modal = document.getElementById('product-modal');
+      const mc = document.getElementById('modal-content');
+      if(!p||!modal||!mc) return;
+      let thumbnails='';
+      p.imgs.forEach((img,ii)=> { const ac=ii===0?'class="modal-thumbnail active"':'class="modal-thumbnail"'; thumbnails+=`<img ${ac} src="${img}" alt="${p.name} miniatura ${ii+1}" onclick="changeMain('${img}')>`;
+      });
+      mc.innerHTML=`<div class="modal-gallery"><div class="modal-main-image"><img src="${p.img}" id="main-img"></div><div class="modal-thumbnails" id="tumbs">${thumbnails}</div></div><div class="modal-info"><button class="modal-close" onclick="closeModal()">&times;</button><h2 class="modal-product-name" id="m-name">${p.name}</h2><p class="modal-product-price" id="m-price">${p.price}</p><div class="modal-specs" id="m-specs">${p.specs.replace(/\n/g, '<br>')}</div><button class="modal-whatsapp-btn" onclick="waBuy('${p.name}')">💬 CONTACTAR POR WHATSAPP</button></div>`;
+      modal.style.display='flex';
+      const main=document.getElementById('main-img');
+      const thumbs=document.querySelectorAll('.modal-thumbnail');
+      thumbs.forEach(t=>{ t.onclick=()=>{ changeMain(t.src); thumbs.forEach(t=>t.classList.remove('active')); t.classList.add('active'); }; });
+    }
+    function changeMain(u){ const i=document.getElementById('main-img'); if(i){ i.src=u; } }
+    function closeModal(){ document.getElementById('product-modal').style.display='none'; }
+    function waBuy(n){ window.open('https://wa.me/87720047?text=Hola!%20me%20interesa%20la%20prenda,%20'+encodeURIComponent(n),'_blank'); }
+    // Inicializar al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+      // Products already defined globally, grid rendering can be added if needed
+>>>>>>> 9ef8cac3324b199d9d7541b5bb20030bf5e32cde
     });
   </script>
 </body>
