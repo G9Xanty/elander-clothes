@@ -20,12 +20,13 @@ import {
 
 // 👇 PEGA AQUÍ TU OBJETO firebaseConfig REAL
 const firebaseConfig = {
-  apiKey: "PEGA_TU_API_KEY",
-  authDomain: "PEGA_TU_AUTH_DOMAIN",
-  projectId: "PEGA_TU_PROJECT_ID",
-  storageBucket: "PEGA_TU_STORAGE_BUCKET",
-  messagingSenderId: "PEGA_TU_MESSAGING_SENDER_ID",
-  appId: "PEGA_TU_APP_ID"
+  apiKey: "AIzaSyAKhG2EMmQxfX5zgQAOobjB4HLkztb_NRQ",
+  authDomain: "elander-closet.firebaseapp.com",
+  projectId: "elander-closet",
+  storageBucket: "elander-closet.firebasestorage.app",
+  messagingSenderId: "149810082902",
+  appId: "1:149810082902:web:921cfb15454f85229bb7f7",
+  measurementId: "G-RDRCPMQDJY"
 };
 
 const configurado = !Object.values(firebaseConfig).some((v) =>
