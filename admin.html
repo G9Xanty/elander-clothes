@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elander - Panel de Administración</title>
+
+  <style>
+    :root { --bg:#0c0c0c; --panel:#1a1a1a; --green:#6b8e23; --brown:#8b4513; --red:#b22222; --txt:#e8e8e8; --muted:#a0a0a0; --border:#3d3d3d; }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body { font-family:'Press Start 2P', cursive, sans-serif; background:var(--bg); color:var(--txt); overflow-x:hidden; }
+    .admin-container { max-width:400px; margin:20px auto; padding:20px; }
+    .admin-panel { background:var(--panel); border:4px var(--green); padding:30px 20px; }
+    .admin-panel h2 { color:var(--green); text-align:center; margin-bottom:25px; font-size:1.2rem; }
+    .admin-panel input { width:100%; padding:12px; margin:8px 0; background:var(--bg); border:2px var(--border); color:var(--txt); font-family:'Press Start 2P', cursive; font-size:0.7rem; }
+    .admin-panel button { width:100%; padding:12px; margin:6px 0; font-family:'Press Start 2P', cursive; font-size:0.7rem; cursor:pointer; }
+    .btn-save { background:var(--green); color:var(--bg); border:2px var(--green); }
+    .btn-del { background:var(--red); color:var(--bg); border:2px var(--red); }
+    .btn-cancel { background:var(--border); color:var(--txt); border:2px var(--border); }
+    .msg { padding:10px; margin:10px 0; }
+    .msg-error { background:var(--red); color:var(--bg); }
+    .msg-success { background:var(--green); color:var(--bg); }
+    .product-list { list-style:none; }
+    .product-list li { padding:10px 0; border-bottom:1px var(--border); }
+    .product-list .sold { color:var(--red); text-decoration:line-through; }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <div class="admin-panel">
+      <h2>Panel de Administración Elander</h2>
+      <input type="password" id="admin-password" placeholder="Contraseña (elander2024)" />
+      <div id="admin-error" class="msg msg-error" style="display:none;">Contraseña incorrecta</div>
+      <div id="admin-section" style="display:none;">
+        <h3>Productos Actuales</h3>
+        <ul class="product-list" id="product-list"></ul>
+        <h3>Agregar Nuevo Producto</h3>
+        <input type="text" id="new-name" placeholder="Nombre de la prenda" />
+        <input type="text" id="new-price" placeholder="Precio (ej: ₡89.000)" />
+        <input type="text" id="new-image" placeholder="URL de la imagen" />
+        <button class="btn-save" onclick="addProduct()">Agregar Producto</button>
+        <button class="btn-cancel" onclick="cancelAdmin()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Firebase configuration - REPLACE WITH YOUR FIREBASE CONFIG
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY_AQUÍ",
+      authDomain: "TU_PROYECTO.firebaseapp.com",
+      projectId: "TU_PROYECTO_ID",
+      storageBucket: "TU_PROYECTO.appspot.com",
+      messagingSenderId: "TU_MESSAGING_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+
+    const ADMIN_PASSWORD = "elander2024";
+    let editingId = null;
+
+    document.getElementById('admin-password').addEventListener('keyup', e => { if(e.key==='Enter') checkPassword(); });
+    function checkPassword() {
+      const pwd = document.getElementById('admin-password').value;
+      if(pwd === ADMIN_PASSWORD) {
+        document.getElementById('admin-error').style.display='none';
+        document.getElementById('admin-section').style.display='block';
+        loadProducts();
+      } else {
+        document.getElementById('admin-error').style.display='block';
+        setTimeout(()=>document.getElementById('admin-error').style.display='none',2000);
+      }
+    }
+    function cancelAdmin() { document.getElementById('admin-section').style.display='none'; document.getElementById('admin-password').value=''; }
+
+    function loadProducts() {
+      // TODO: Conectar con Firebase real
+      // const db = firebase.firestore();
+      // ... (lógica para cargar productos)
+      // Por ahora, lista vacía con mensaje
+      document.getElementById('product-list').innerHTML = '<li>Conectar Firebase para ver productos</li>';
+    }
+    function addProduct() {
+      const name = document.getElementById('new-name').value;
+      const price = document.getElementById('new-price').value;
+      const image = document.getElementById('new-image').value;
+      if(!name||!price||!image){ alert('Llenar todos los campos'); return; }
+      // TODO: Guardar en Firebase
+      alert('Producto guardado (Firebase pending)');
+      document.getElementById('new-name').value='';
+      document.getElementById('new-price').value='';
+      document.getElementById('new-image').value='';
+      loadProducts();
+    }
+    function markSold(id) { alert('Marcar vendido pending'); }
+    function cancelAdmin() { document.getElementById('admin-section').style.display='none'; document.getElementById('admin-password').value=''; }
+  </script>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js"></script>
+  <script>firebase.initializeApp(firebaseConfig);</script>
+</body>
+</html>
