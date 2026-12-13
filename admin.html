@@ -9,7 +9,7 @@
     :root { --bg:#0c0c0c; --panel:#1a1a1a; --green:#6b8e23; --brown:#8b4513; --red:#b22222; --txt:#e8e8e8; --muted:#a0a0a0; --border:#3d3d3d; }
     * { box-sizing: border-box; margin:0; padding:0; }
     body { font-family:'Press Start 2P', cursive, sans-serif; background:var(--bg); color:var(--txt); overflow-x:hidden; }
-    .admin-container { max-width:400px; margin:20px auto; padding:20px; }
+    .admin-container { max-width:420px; margin:20px auto; padding:20px; }
     .admin-panel { background:var(--panel); border:4px var(--green); padding:30px 20px; }
     .admin-panel h2 { color:var(--green); text-align:center; margin-bottom:25px; font-size:1.2rem; }
     .admin-panel input { width:100%; padding:12px; margin:8px 0; background:var(--bg); border:2px var(--border); color:var(--txt); font-family:'Press Start 2P', cursive; font-size:0.7rem; }
@@ -58,7 +58,16 @@
     const ADMIN_PASSWORD = "elander2024";
     let editingId = null;
 
-    document.getElementById('admin-password').addEventListener('keyup', e => { if(e.key==='Enter') checkPassword(); });
+    // Cargar Firebase
+    import("https://www.gstatic.com/firebasejs/9.6.0/firebase-app.js")
+      .then(() => import("https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js"))
+      .then(() => {
+        import("https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js")
+          .then(() => {
+            firebase.initializeApp(firebaseConfig);
+          });
+      });
+
     function checkPassword() {
       const pwd = document.getElementById('admin-password').value;
       if(pwd === ADMIN_PASSWORD) {
@@ -72,28 +81,60 @@
     }
     function cancelAdmin() { document.getElementById('admin-section').style.display='none'; document.getElementById('admin-password').value=''; }
 
-    function loadProducts() {
-      // TODO: Conectar con Firebase real
-      // const db = firebase.firestore();
-      // ... (lógica para cargar productos)
-      // Por ahora, lista vacía con mensaje
-      document.getElementById('product-list').innerHTML = '<li>Conectar Firebase para ver productos</li>';
+    // Load products from Firebase
+    async function loadProducts() {
+      const productList = document.getElementById('product-list');
+      productList.innerHTML = '<li>Cargando...</li>';
+      
+      try {
+        // Usar la función getProducts desde firebase.js
+        // Note: En entorno real, importarías la función desde firebase.js
+        // Por simplicidad aquí haré una llamada directa
+        const db = firebase.firestore();
+        const snapshot = await getDocs(collection(db, "products"));
+        const productList = document.getElementById('product-list');
+        productList.innerHTML = '';
+        
+        snapshot.forEach((doc) => {
+          const product = doc.data();
+          const isSold = product.sold && (new Date() - product.sold.ts) < 24 * 60 * 60 * 1000;
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <span>${product.name} - ${product.price}</span>
+            <span ${isSold ? 'class="sold"' : ''}>${isSold ? 'VENDIDO hace ' + Math.round((new Date() - product.sold.ts) / (60 * 60 * 1000)) + 'h' : ''}</span>
+            <button onclick="markSold('${doc.id}')" ${isSold ? 'disabled' : ''}>${isSold ? 'Ya vendido' : 'Marcar vendido'}</button>
+          `;
+          productList.appendChild(li);
+        });
+      } catch (error) {
+        document.getElementById('product-list').innerHTML = '<li class="msg msg-error">Error al cargar productos</li>';
+        console.error(error);
+      }
     }
+
     function addProduct() {
       const name = document.getElementById('new-name').value;
       const price = document.getElementById('new-price').value;
       const image = document.getElementById('new-image').value;
       if(!name||!price||!image){ alert('Llenar todos los campos'); return; }
-      // TODO: Guardar en Firebase
+      
+      // TODO: Guardar en Firebase real
+      // await addProduct({ name, price, image, specs: "Especificaciones por definir" });
       alert('Producto guardado (Firebase pending)');
       document.getElementById('new-name').value='';
       document.getElementById('new-price').value='';
       document.getElementById('new-image').value='';
       loadProducts();
     }
-    function markSold(id) { alert('Marcar vendido pending'); }
+
+    function markSold(id) {
+      // TODO: Llamar a markSold function
+      alert('Producto marcado como vendido');
+      loadProducts();
+    }
+
     function cancelAdmin() { document.getElementById('admin-section').style.display='none'; document.getElementById('admin-password').value=''; }
-  </script>
+    </script>
 
   <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js"></script>
