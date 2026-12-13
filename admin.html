@@ -1,143 +1,408 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Elander - Panel de Administración</title>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elander - Administración</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root { --bg:#0c0c0c; --panel:#1a1a1a; --green:#6b8e23; --brown:#8b4513; --red:#b22222; --txt:#e8e8e8; --muted:#a0a0a0; --border:#3d3d3d; }
-    * { box-sizing: border-box; margin:0; padding:0; }
-    body { font-family:'Press Start 2P', cursive, sans-serif; background:var(--bg); color:var(--txt); overflow-x:hidden; }
-    .admin-container { max-width:420px; margin:20px auto; padding:20px; }
-    .admin-panel { background:var(--panel); border:4px var(--green); padding:30px 20px; }
-    .admin-panel h2 { color:var(--green); text-align:center; margin-bottom:25px; font-size:1.2rem; }
-    .admin-panel input { width:100%; padding:12px; margin:8px 0; background:var(--bg); border:2px var(--border); color:var(--txt); font-family:'Press Start 2P', cursive; font-size:0.7rem; }
-    .admin-panel button { width:100%; padding:12px; margin:6px 0; font-family:'Press Start 2P', cursive; font-size:0.7rem; cursor:pointer; }
-    .btn-save { background:var(--green); color:var(--bg); border:2px var(--green); }
-    .btn-del { background:var(--red); color:var(--bg); border:2px var(--red); }
-    .btn-cancel { background:var(--border); color:var(--txt); border:2px var(--border); }
-    .msg { padding:10px; margin:10px 0; }
-    .msg-error { background:var(--red); color:var(--bg); }
-    .msg-success { background:var(--green); color:var(--bg); }
-    .product-list { list-style:none; }
-    .product-list li { padding:10px 0; border-bottom:1px var(--border); }
-    .product-list .sold { color:var(--red); text-decoration:line-through; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Press Start 2P', cursive, sans-serif; background:var(--bg); color:var(--txt); line-height:1.5; overflow-x:hidden; }
+    .wrap { max-width:480px; margin:0 auto; padding:16px; }
+
+    header { text-align:center; padding:18px 0; }
+    header h1 { color:var(--green); font-size:1.1rem; text-shadow:2px 2px 0 var(--brown); margin-bottom:8px; }
+    header p { color:var(--muted); font-size:0.5rem; letter-spacing:2px; }
+
+    .panel { background:var(--panel); border:4px solid var(--green); border-top:6px solid var(--brown); border-left:6px solid var(--brown); padding:20px 16px; margin-bottom:16px; }
+    h2 { color:var(--green); font-size:0.85rem; margin-bottom:16px; text-align:center; }
+    h3 { color:var(--txt); font-size:0.7rem; margin:22px 0 10px; }
+    label { display:block; font-size:0.55rem; color:var(--muted); margin:10px 0 4px; }
+
+    input, textarea { width:100%; padding:12px; background:var(--bg); border:2px solid var(--border); color:var(--txt); font-family:'Press Start 2P', cursive; font-size:0.6rem; }
+    input:focus, textarea:focus { outline:none; border-color:var(--green); }
+    textarea { min-height:80px; resize:vertical; }
+
+    .btn { display:inline-block; width:100%; padding:12px; margin-top:12px; font-family:'Press Start 2P', cursive; font-size:0.6rem; text-transform:uppercase; letter-spacing:1px; cursor:pointer; border:2px solid; text-align:center; }
+    .btn-green { background:var(--green); color:var(--bg); border-color:var(--green); border-top:4px solid var(--brown); border-left:4px solid var(--brown); }
+    .btn-green:hover { background:var(--brown); border-color:var(--brown); }
+    .btn-red { background:var(--red); color:var(--bg); border-color:var(--red); }
+    .btn-red:hover { background:#fff; color:var(--red); }
+    .btn-gray { background:var(--border); color:var(--txt); border-color:var(--border); }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .btn-sm { width:auto; padding:8px 10px; font-size:0.5rem; margin-top:8px; }
+
+    .msg { font-size:0.55rem; padding:10px; margin:10px 0; border:2px solid; line-height:1.6; word-break:break-word; }
+    .msg-error { background:#3a0d0d; color:#ff9b9b; border-color:var(--red); }
+    .msg-ok { background:#1e2a10; color:#bfe48a; border-color:var(--green); }
+
+    .row { display:flex; gap:8px; }
+    .row > div { flex:1; }
+
+    .fotos-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:8px; }
+    .foto-slot { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:110px; padding:8px; background:var(--bg); border:2px dashed var(--border); cursor:pointer; text-align:center; overflow:hidden; }
+    .foto-slot:hover { border-color:var(--green); }
+    .foto-slot input[type=file] { display:none; }
+    .foto-slot .slot-label { font-size:0.45rem; color:var(--muted); }
+    .foto-slot img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; display:none; }
+    .foto-slot.has-img img { display:block; }
+    .foto-slot.has-img .slot-label { display:none; }
+    .foto-slot .slot-status { position:relative; z-index:2; font-size:0.4rem; padding:2px 5px; background:rgba(0,0,0,0.75); color:var(--txt); }
+
+    .lista { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .item { display:flex; gap:10px; background:var(--bg); border:2px solid var(--border); border-left:4px solid var(--green); padding:8px; }
+    .item img { width:64px; height:80px; object-fit:cover; border:2px solid var(--border); flex-shrink:0; }
+    .item .info { flex:1; min-width:0; }
+    .item .nombre { font-size:0.6rem; color:var(--txt); word-break:break-word; }
+    .item .precio { font-size:0.55rem; color:var(--red); margin:4px 0; }
+    .item .detalle { font-size:0.45rem; color:var(--muted); word-break:break-word; }
+    .item .acciones { display:flex; gap:6px; flex-wrap:wrap; }
+    .estado { font-size:0.45rem; padding:3px 6px; display:inline-block; margin-top:6px; }
+    .estado-vendido { background:var(--red); color:var(--bg); }
+    .estado-activo { background:var(--green); color:var(--bg); }
+    .empty { text-align:center; color:var(--muted); font-size:0.55rem; padding:20px 0; line-height:1.8; }
+
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .topbar .btn { width:auto; margin:0; }
+    [hidden] { display:none !important; }
   </style>
 </head>
 <body>
-  <div class="admin-container">
-    <div class="admin-panel">
-      <h2>Panel de Administración Elander</h2>
-      <input type="password" id="admin-password" placeholder="Contraseña (elander2024)" />
-      <div id="admin-error" class="msg msg-error" style="display:none;">Contraseña incorrecta</div>
-      <div id="admin-section" style="display:none;">
-        <h3>Productos Actuales</h3>
-        <ul class="product-list" id="product-list"></ul>
-        <h3>Agregar Nuevo Producto</h3>
-        <input type="text" id="new-name" placeholder="Nombre de la prenda" />
-        <input type="text" id="new-price" placeholder="Precio (ej: ₡89.000)" />
-        <input type="text" id="new-image" placeholder="URL de la imagen" />
-        <button class="btn-save" onclick="addProduct()">Agregar Producto</button>
-        <button class="btn-cancel" onclick="cancelAdmin()">Cancelar</button>
+  <div class="wrap">
+    <header>
+      <h1>ELANDER</h1>
+      <p>ADMINISTRACIÓN</p>
+    </header>
+
+    <!-- ===== LOGIN ===== -->
+    <section id="login-view" class="panel">
+      <h2>Ingresar</h2>
+      <label for="pwd">Contraseña</label>
+      <input id="pwd" type="password" autocomplete="current-password" placeholder="********" />
+      <button id="btn-login" class="btn btn-green">Entrar</button>
+      <div id="login-msg" class="msg msg-error" hidden>Contraseña incorrecta</div>
+    </section>
+
+    <!-- ===== ADMIN ===== -->
+    <section id="admin-view" class="panel" hidden>
+      <div class="topbar">
+        <h2 style="margin:0; text-align:left;">Catálogo</h2>
+        <button id="btn-logout" class="btn btn-gray btn-sm">Salir</button>
       </div>
-    </div>
+
+      <div id="config-warning" class="msg msg-error" hidden>
+        Firebase no está configurado. Pega tu <b>firebaseConfig</b> real en <b>firebase.js</b> para activar el catálogo.
+      </div>
+
+      <h3>Agregar prenda</h3>
+      <form id="form-add">
+        <label for="nombre">Nombre *</label>
+        <input id="nombre" required placeholder="Ej: Camisa Linen" />
+
+        <div class="row">
+          <div>
+            <label for="precio">Precio *</label>
+            <input id="precio" required placeholder="₡89.000" />
+          </div>
+          <div>
+            <label for="talla">Talla</label>
+            <input id="talla" placeholder="M / 38 / Única" />
+          </div>
+        </div>
+
+        <label for="marca">Marca</label>
+        <input id="marca" placeholder="Ej: Zara" />
+
+        <label for="detalles">Detalles</label>
+        <textarea id="detalles" placeholder="Color, estado, medidas..."></textarea>
+
+        <label>Fotos (principal + 3 extras)</label>
+        <div class="fotos-grid" id="fotos-grid">
+          <label class="foto-slot" data-slot="0">
+            <input type="file" accept="image/*" />
+            <img alt="Foto 1" />
+            <span class="slot-label">+ Principal</span>
+            <span class="slot-status"></span>
+          </label>
+          <label class="foto-slot" data-slot="1">
+            <input type="file" accept="image/*" />
+            <img alt="Foto 2" />
+            <span class="slot-label">+ Foto 2</span>
+            <span class="slot-status"></span>
+          </label>
+          <label class="foto-slot" data-slot="2">
+            <input type="file" accept="image/*" />
+            <img alt="Foto 3" />
+            <span class="slot-label">+ Foto 3</span>
+            <span class="slot-status"></span>
+          </label>
+          <label class="foto-slot" data-slot="3">
+            <input type="file" accept="image/*" />
+            <img alt="Foto 4" />
+            <span class="slot-label">+ Foto 4</span>
+            <span class="slot-status"></span>
+          </label>
+        </div>
+
+        <button type="submit" id="btn-add" class="btn btn-green">Agregar prenda</button>
+        <div id="form-msg" class="msg" hidden></div>
+      </form>
+
+      <h3>Prendas actuales</h3>
+      <ul id="lista" class="lista">
+        <li class="empty">Cargando...</li>
+      </ul>
+    </section>
   </div>
 
-  <script>
-    // Firebase configuration - REPLACE WITH YOUR FIREBASE CONFIG
-    const firebaseConfig = {
-      apiKey: "TU_API_KEY_AQUÍ",
-      authDomain: "TU_PROYECTO.firebaseapp.com",
-      projectId: "TU_PROYECTO_ID",
-      storageBucket: "TU_PROYECTO.appspot.com",
-      messagingSenderId: "TU_MESSAGING_SENDER_ID",
-      appId: "TU_APP_ID"
-    };
+  <script type="module">
+    import {
+      getPrendas,
+      addPrenda,
+      marcarVendido,
+      eliminarPrenda,
+      firebaseConfigurado
+    } from "./firebase.js";
 
+    // ===== Cloudinary (unsigned) =====
+    const CLOUD_NAME = "ubanvjw3";
+    const UPLOAD_PRESET = "elander_preset";
     const ADMIN_PASSWORD = "elander2024";
-    let editingId = null;
 
-    // Cargar Firebase
-    import("https://www.gstatic.com/firebasejs/9.6.0/firebase-app.js")
-      .then(() => import("https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js"))
-      .then(() => {
-        import("https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js")
-          .then(() => {
-            firebase.initializeApp(firebaseConfig);
-          });
-      });
+    const $ = (id) => document.getElementById(id);
+    const fotoUrls = [null, null, null, null];
+    let subiendo = 0;
 
-    function checkPassword() {
-      const pwd = document.getElementById('admin-password').value;
-      if(pwd === ADMIN_PASSWORD) {
-        document.getElementById('admin-error').style.display='none';
-        document.getElementById('admin-section').style.display='block';
-        loadProducts();
+    // ===== LOGIN =====
+    function entrar() {
+      if ($("pwd").value === ADMIN_PASSWORD) {
+        sessionStorage.setItem("elander_admin", "1");
+        mostrarAdmin();
       } else {
-        document.getElementById('admin-error').style.display='block';
-        setTimeout(()=>document.getElementById('admin-error').style.display='none',2000);
+        $("login-msg").hidden = false;
+        setTimeout(() => { $("login-msg").hidden = true; }, 2500);
       }
     }
-    function cancelAdmin() { document.getElementById('admin-section').style.display='none'; document.getElementById('admin-password').value=''; }
 
-    // Load products from Firebase
-    async function loadProducts() {
-      const productList = document.getElementById('product-list');
-      productList.innerHTML = '<li>Cargando...</li>';
-      
+    function mostrarAdmin() {
+      $("login-view").hidden = true;
+      $("admin-view").hidden = false;
+      if (!firebaseConfigurado) $("config-warning").hidden = false;
+      cargarLista();
+    }
+
+    function salir() {
+      sessionStorage.removeItem("elander_admin");
+      $("admin-view").hidden = true;
+      $("login-view").hidden = false;
+      $("pwd").value = "";
+    }
+
+    $("btn-login").addEventListener("click", entrar);
+    $("pwd").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar(); });
+    $("btn-logout").addEventListener("click", salir);
+    if (sessionStorage.getItem("elander_admin") === "1") mostrarAdmin();
+
+    // ===== MENSAJES =====
+    function mostrarMensaje(id, texto, esError) {
+      const el = $(id);
+      el.textContent = texto;
+      el.className = "msg " + (esError ? "msg-error" : "msg-ok");
+      el.hidden = false;
+      if (!esError) setTimeout(() => { el.hidden = true; }, 4000);
+    }
+
+    // ===== SUBIR A CLOUDINARY =====
+    async function subirFoto(file) {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", UPLOAD_PRESET);
+
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+        { method: "POST", body: fd }
+      );
+
+      const texto = await res.text();
+      if (!res.ok) {
+        throw new Error(`Cloudinary ${res.status}: ${texto}`);
+      }
+
+      let data;
       try {
-        // Usar la función getProducts desde firebase.js
-        // Note: En entorno real, importarías la función desde firebase.js
-        // Por simplicidad aquí haré una llamada directa
-        const db = firebase.firestore();
-        const snapshot = await getDocs(collection(db, "products"));
-        const productList = document.getElementById('product-list');
-        productList.innerHTML = '';
-        
-        snapshot.forEach((doc) => {
-          const product = doc.data();
-          const isSold = product.sold && (new Date() - product.sold.ts) < 24 * 60 * 60 * 1000;
-          const li = document.createElement('li');
-          li.innerHTML = `
-            <span>${product.name} - ${product.price}</span>
-            <span ${isSold ? 'class="sold"' : ''}>${isSold ? 'VENDIDO hace ' + Math.round((new Date() - product.sold.ts) / (60 * 60 * 1000)) + 'h' : ''}</span>
-            <button onclick="markSold('${doc.id}')" ${isSold ? 'disabled' : ''}>${isSold ? 'Ya vendido' : 'Marcar vendido'}</button>
-          `;
-          productList.appendChild(li);
+        data = JSON.parse(texto);
+      } catch {
+        throw new Error("Respuesta inválida de Cloudinary: " + texto);
+      }
+      if (!data.secure_url) {
+        throw new Error("Cloudinary no devolvió secure_url: " + texto);
+      }
+      return data.secure_url;
+    }
+
+    // ===== SLOTS DE FOTOS =====
+    document.querySelectorAll(".foto-slot").forEach((slot) => {
+      const input = slot.querySelector("input[type=file]");
+      const img = slot.querySelector("img");
+      const status = slot.querySelector(".slot-status");
+      const idx = Number(slot.dataset.slot);
+
+      input.addEventListener("change", async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        // Vista previa local inmediata
+        img.src = URL.createObjectURL(file);
+        slot.classList.add("has-img");
+        status.textContent = "Subiendo...";
+        subiendo++;
+        $("btn-add").disabled = true;
+
+        try {
+          const url = await subirFoto(file);
+          fotoUrls[idx] = url;
+          status.textContent = "✓ Lista";
+        } catch (err) {
+          fotoUrls[idx] = null;
+          slot.classList.remove("has-img");
+          status.textContent = "Error";
+          mostrarMensaje("form-msg", "No se pudo subir la foto: " + err.message, true);
+        } finally {
+          subiendo = Math.max(0, subiendo - 1);
+          if (subiendo === 0) $("btn-add").disabled = false;
+        }
+      });
+    });
+
+    // ===== AGREGAR PRENDA =====
+    $("form-add").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (subiendo > 0) {
+        mostrarMensaje("form-msg", "Esperá a que terminen de subir las fotos.", true);
+        return;
+      }
+      if (!fotoUrls[0]) {
+        mostrarMensaje("form-msg", "Subí al menos la foto principal.", true);
+        return;
+      }
+
+      $("btn-add").disabled = true;
+      try {
+        await addPrenda({
+          nombre: $("nombre").value,
+          precio: $("precio").value,
+          talla: $("talla").value,
+          marca: $("marca").value,
+          detalles: $("detalles").value,
+          fotos: fotoUrls.filter(Boolean)
         });
-      } catch (error) {
-        document.getElementById('product-list').innerHTML = '<li class="msg msg-error">Error al cargar productos</li>';
-        console.error(error);
+
+        mostrarMensaje("form-msg", "Prenda agregada correctamente.", false);
+        $("form-add").reset();
+        for (let i = 0; i < fotoUrls.length; i++) fotoUrls[i] = null;
+        document.querySelectorAll(".foto-slot").forEach((s) => {
+          s.classList.remove("has-img");
+          s.querySelector("img").removeAttribute("src");
+          s.querySelector(".slot-status").textContent = "";
+        });
+        cargarLista();
+      } catch (err) {
+        mostrarMensaje("form-msg", "Error al guardar: " + err.message, true);
+      } finally {
+        $("btn-add").disabled = false;
+      }
+    });
+
+    // ===== HELPERS DE LISTA =====
+    function escapar(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    function fechaTexto(d) {
+      if (!d) return "";
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${dd}/${mm}/${d.getFullYear()} ${hh}:${mi}`;
+    }
+
+    // ===== LISTA DE PRENDAS =====
+    async function cargarLista() {
+      const ul = $("lista");
+
+      if (!firebaseConfigurado) {
+        ul.innerHTML = '<li class="empty">Configura Firebase en firebase.js para ver las prendas.</li>';
+        return;
+      }
+
+      ul.innerHTML = '<li class="empty">Cargando...</li>';
+      try {
+        const prendas = await getPrendas();
+        if (!prendas.length) {
+          ul.innerHTML = '<li class="empty">No hay prendas todavía.</li>';
+          return;
+        }
+
+        ul.innerHTML = "";
+        prendas.forEach((p) => {
+          const li = document.createElement("li");
+          li.className = "item";
+          const foto = (p.fotos && p.fotos[0]) || "";
+          const estado = p.vendido
+            ? `<span class="estado estado-vendido">VENDIDO${p.fechaVenta ? " · " + fechaTexto(p.fechaVenta) : ""}</span>`
+            : `<span class="estado estado-activo">DISPONIBLE</span>`;
+
+          li.innerHTML = `
+            ${foto ? `<img src="${escapar(foto)}" alt="${escapar(p.nombre)}">` : ""}
+            <div class="info">
+              <div class="nombre">${escapar(p.nombre)}</div>
+              <div class="precio">${escapar(p.precio)}</div>
+              <div class="detalle">${escapar([p.talla, p.marca].filter(Boolean).join(" · "))}</div>
+              ${estado}
+              <div class="acciones">
+                ${p.vendido ? "" : `<button class="btn btn-green btn-sm" data-sold="${p.id}">Marcar como Vendido</button>`}
+                <button class="btn btn-red btn-sm" data-del="${p.id}">Eliminar</button>
+              </div>
+            </div>
+          `;
+          ul.appendChild(li);
+        });
+
+        ul.querySelectorAll("[data-sold]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+              await marcarVendido(btn.dataset.sold);
+              cargarLista();
+            } catch (err) {
+              mostrarMensaje("form-msg", "Error al marcar vendido: " + err.message, true);
+              btn.disabled = false;
+            }
+          });
+        });
+
+        ul.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("¿Eliminar esta prenda definitivamente?")) return;
+            btn.disabled = true;
+            try {
+              await eliminarPrenda(btn.dataset.del);
+              cargarLista();
+            } catch (err) {
+              mostrarMensaje("form-msg", "Error al eliminar: " + err.message, true);
+              btn.disabled = false;
+            }
+          });
+        });
+      } catch (err) {
+        ul.innerHTML = `<li class="empty">Error al cargar: ${escapar(err.message)}</li>`;
       }
     }
-
-    function addProduct() {
-      const name = document.getElementById('new-name').value;
-      const price = document.getElementById('new-price').value;
-      const image = document.getElementById('new-image').value;
-      if(!name||!price||!image){ alert('Llenar todos los campos'); return; }
-      
-      // TODO: Guardar en Firebase real
-      // await addProduct({ name, price, image, specs: "Especificaciones por definir" });
-      alert('Producto guardado (Firebase pending)');
-      document.getElementById('new-name').value='';
-      document.getElementById('new-price').value='';
-      document.getElementById('new-image').value='';
-      loadProducts();
-    }
-
-    function markSold(id) {
-      // TODO: Llamar a markSold function
-      alert('Producto marcado como vendido');
-      loadProducts();
-    }
-
-    function cancelAdmin() { document.getElementById('admin-section').style.display='none'; document.getElementById('admin-password').value=''; }
-    </script>
-
-  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js"></script>
-  <script>firebase.initializeApp(firebaseConfig);</script>
+  </script>
 </body>
 </html>

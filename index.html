@@ -116,6 +116,7 @@
     .product-card:active { transform: translate(2px, 2px); border-color: var(--secondary-color); }
 
     .product-image {
+      position: relative;
       width: 100%;
       aspect-ratio: 4/5;
       background: var(--border-color);
@@ -127,6 +128,31 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .sold-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      color: var(--accent-color);
+      font-size: 1rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 var(--bg-color);
+      pointer-events: none;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted-color);
+      font-size: 0.65rem;
+      line-height: 1.8;
     }
 
     .product-info {
@@ -370,7 +396,7 @@
 
     .modal-thumbnails {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding: 8px;
       background: var(--panel-bg);
@@ -573,9 +599,9 @@
   </div>
 
   <!-- JavaScript Robusto y Probado -->
-  <script>
-    // ===== DATOS DE PRODUCTOS =====
-    const productData = [
+  <script type="module">
+    // ===== DATOS DE RESPALDO (si Firebase no está configurado) =====
+    const fallbackData = [
       { 
         name: "Camisa Linen", 
         price: "₡89.000",
@@ -644,13 +670,59 @@
       }
     ];
 
+    let productData = fallbackData.slice();
+
+    // ===== CARGAR CATÁLOGO REAL DESDE FIREBASE =====
+    async function cargarDesdeFirebase() {
+      try {
+        const fb = await import('./firebase.js');
+
+        if (!fb.firebaseConfigurado) {
+          console.info('Firebase no configurado: se usa el catálogo de respaldo.');
+          return false;
+        }
+
+        const prendas = await fb.getPrendas();
+
+        productData = prendas
+          .filter(fb.visibleEnCatalogo)
+          .map((p) => {
+            const fotos = Array.isArray(p.fotos) ? p.fotos.filter(Boolean) : [];
+            const principal = fotos[0] || 'https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Sin+Foto';
+            return {
+              name: p.nombre || 'Prenda',
+              price: p.precio || '',
+              img: principal,
+              imgs: fotos.length ? fotos : [principal],
+              specs: [
+                p.talla ? 'Talla: ' + p.talla : '',
+                p.marca ? 'Marca: ' + p.marca : '',
+                p.detalles || ''
+              ].filter(Boolean).join(' • '),
+              vendido: !!p.vendido,
+              fechaVenta: p.fechaVenta || null
+            };
+          });
+
+        return true;
+      } catch (e) {
+        console.error('Error cargando Firebase; se usa el respaldo:', e);
+        return false;
+      }
+    }
+
     // ===== RENDERIZAR PRODUCTOS EN EL CATÁLOGO =====
     function renderProducts() {
       const grid = document.getElementById('product-grid');
       if (!grid) return;
       
       grid.innerHTML = '';
-      
+
+      if (!productData.length) {
+        grid.innerHTML = '<div class="empty-state">No hay prendas disponibles por ahora.</div>';
+        return;
+      }
+
       productData.forEach((product, index) => {
         const card = document.createElement('div');
         card.className = 'product-card fade-in';
@@ -659,6 +731,7 @@
         card.innerHTML = `
           <div class="product-image">
             <img src="${product.img}" alt="${product.name}" loading="lazy">
+            ${product.vendido ? '<div class="sold-overlay">VENDIDO</div>' : ''}
           </div>
           <div class="product-info">
             <h3 class="product-name">${product.name}</h3>
@@ -782,15 +855,29 @@
       if (e.key === 'Escape') closeManual();
     });
 
+    // Exponer funciones usadas en onclick (el script es module)
+    window.openProductModal = openProductModal;
+    window.closeProductModal = closeProductModal;
+    window.changeMainImage = changeMainImage;
+    window.whatsappBuy = whatsappBuy;
+    window.openManual = openManual;
+    window.closeManual = closeManual;
+
     // ===== INICIALIZAR CUANDO CARGA LA PÁGINA =====
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', async function() {
+      const desdeFirebase = await cargarDesdeFirebase();
+
       try {
         renderProducts();
-        console.log('Productos renderizados exitosamente');
+        console.log(
+          desdeFirebase
+            ? 'Catálogo cargado desde Firebase'
+            : 'Catálogo de respaldo renderizado'
+        );
       } catch (e) {
         console.error('Error al renderizar productos', e);
       }
-      
+
       // Botones WhatsApp en el catálogo
       const wsLinks = document.querySelectorAll('a[href^="https://wa.me"]');
       wsLinks.forEach(link => {

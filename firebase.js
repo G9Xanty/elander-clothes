@@ -1,109 +1,166 @@
-// CONFIGURACIÓN DE FIREBASE v9 (Modular)
-// 1. Ve a https://console.firebase.google.com/
-// 2. Crea un proyecto gratuito (ej: "einder-clothes")
-// 3. Ve a "Build" -> "Firestore Database" -> "Crear base de datos"
-// 4. Selecciona modo "Modo prueba"
-// 5. Ve a Configuración de la app (icono de engranaje) -> "Aplicar Firebase a tu app web"
-// 6. Copia el objeto de configuración que aparece y pégalo abajo
+// ============================================================
+// firebase.js — Conexión a Firebase Firestore + CRUD de "prendas"
+// ============================================================
+// ⚠️ IMPORTANTE: reemplaza los valores "PEGA_..." por el objeto
+// firebaseConfig real de tu proyecto.
+// Consola Firebase > Configuración del proyecto > Tus apps > Web.
+// ============================================================
 
-// TU CONFIGURACIÓN DE FIREBASE - REEMPLAZA los valores de abajo con los tuyos:
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js";
+
+// 👇 PEGA AQUÍ TU OBJETO firebaseConfig REAL
 const firebaseConfig = {
-  apiKey: "TU_API_KEY_AQUÍ",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO_ID",
-  storageBucket: "TU_PROYECTO.appspot.com",
-  messagingSenderId: "TU_MESSAGING_SENDER_ID",
-  appId: "TU_APP_ID"
+  apiKey: "PEGA_TU_API_KEY",
+  authDomain: "PEGA_TU_AUTH_DOMAIN",
+  projectId: "PEGA_TU_PROJECT_ID",
+  storageBucket: "PEGA_TU_STORAGE_BUCKET",
+  messagingSenderId: "PEGA_TU_MESSAGING_SENDER_ID",
+  appId: "PEGA_TU_APP_ID"
 };
 
-// INICIALIZACIÓN FIREBASE v9 (modular)
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.0/firebase-app.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore.js";
+const configurado = !Object.values(firebaseConfig).some((v) =>
+  String(v).startsWith("PEGA_")
+);
 
-initializeApp(firebaseConfig);
-export const db = getFirestore();
+export const firebaseConfigurado = configurado;
+export const COLECCION = "prendas";
 
-// ===== FUNCIONES PARA GESTIONAR PRODUCTOS EN FIRESTORE =====
+let app = null;
+export let db = null;
 
-// 1. Obtener todos los productos ordenados por fecha (los más nuevos primero)
-export async function getProducts() {
-  try {
-    const productsCollection = collection(db, "products");
-    const query = query(productsCollection, orderBy("timestamp", "desc"));
-    const snapshot = await getDocs(query);
-    return snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data(),
-      // Formatear fecha de venta si existe
-      ...(doc.data().sold && {
-        sold: {
-          ts: doc.data().sold.toDate ? doc.data().sold.toDate() : new Date(doc.data().sold),
-          formatted: formatVentaFecha(doc.data().sold)
-        }
-      })
-    }));
-  } catch (error) {
-    console.error("Error al obtener productos:", error);
-    return [];
+if (configurado) {
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+}
+
+function asegurarConfig() {
+  if (!db) {
+    throw new Error(
+      "Firebase no está configurado. Pega tu firebaseConfig real en firebase.js."
+    );
   }
 }
 
-// 2. Agregar un nuevo producto
-export async function addProduct(data) {
-  try {
-    await addDoc(collection(db, "products"), {
+// Convierte un Timestamp de Firestore (o string/Date) a Date
+function aFecha(valor) {
+  if (!valor) return null;
+  if (typeof valor.toDate === "function") return valor.toDate();
+  const d = new Date(valor);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+// ============================================================
+// CREAR
+// ============================================================
+export async function addPrenda(prenda) {
+  asegurarConfig();
+
+  const nombre = (prenda.nombre || "").trim();
+  const precio = (prenda.precio || "").trim();
+  if (!nombre || !precio) {
+    throw new Error("Nombre y precio son obligatorios.");
+  }
+
+  const fotos = Array.isArray(prenda.fotos)
+    ? prenda.fotos.filter((u) => typeof u === "string" && u.trim()).slice(0, 4)
+    : [];
+
+  const ref = await addDoc(collection(db, COLECCION), {
+    nombre,
+    precio,
+    talla: (prenda.talla || "").trim(),
+    marca: (prenda.marca || "").trim(),
+    detalles: (prenda.detalles || "").trim(),
+    fotos,
+    vendido: false,
+    fechaVenta: null,
+    creado: serverTimestamp()
+  });
+
+  return ref.id;
+}
+
+// ============================================================
+// LEER
+// ============================================================
+export async function getPrendas() {
+  asegurarConfig();
+
+  const snap = await getDocs(collection(db, COLECCION));
+  const lista = snap.docs.map((d) => {
+    const data = d.data();
+    return {
+      id: d.id,
       ...data,
-      timestamp: serverTimestamp(),
-      sold: null
-    });
-  } catch (error) {
-    console.error("Error al agregar producto:", error);
-    throw error;
-  }
+      fechaVenta: aFecha(data.fechaVenta)
+    };
+  });
+
+  // Disponibles primero; luego las vendidas más recientes.
+  lista.sort((a, b) => {
+    if (!!a.vendido !== !!b.vendido) return a.vendido ? 1 : -1;
+    const fa = a.fechaVenta ? a.fechaVenta.getTime() : 0;
+    const fb = b.fechaVenta ? b.fechaVenta.getTime() : 0;
+    return fb - fa;
+  });
+
+  return lista;
 }
 
-// 3. Marcar un producto como vendido
-export async function markSold(productId) {
-  try {
-    const productRef = doc(db, "products", productId);
-    const now = new Date();
-    await updateDoc(productRef, {
-      sold: {
-        ts: now,
-        formatted: formatVentaFecha(now)
-      }
-    });
-  } catch (error) {
-    console.error("Error al marcar como vendido:", error);
-    throw error;
-  }
+// ============================================================
+// ACTUALIZAR: marcar como vendido
+// ============================================================
+export async function marcarVendido(id) {
+  asegurarConfig();
+  await updateDoc(doc(db, COLECCION, id), {
+    vendido: true,
+    fechaVenta: serverTimestamp()
+  });
 }
 
-// Helper: Formatear fecha de venta en formato legible
-function formatVentaFecha(fecha) {
-  const date = typeof fecha === "object" ? fecha : new Date(fecha);
-  return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()} ${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
+// ============================================================
+// BORRAR
+// ============================================================
+export async function eliminarPrenda(id) {
+  asegurarConfig();
+  await deleteDoc(doc(db, COLECCION, id));
 }
 
-// Helper: Verificar si está vendido (menos de 24 horas)
-export function estaVendidoHoy(producto) {
-  if (!producto.sold || !producto.sold.ts) return false;
-  const diff = new Date() - new Date(producto.sold.ts);
-  return diff < 24 * 60 * 60 * 1000; // Menos de 24 horas en milisegundos
+// ============================================================
+// REGLAS DE VISIBILIDAD (24 horas)
+// ============================================================
+const HORA_MS = 60 * 60 * 1000;
+
+// ¿Se vendió hace menos de 24 horas?
+export function estaVendidoHoy(prenda) {
+  if (!prenda || !prenda.vendido || !prenda.fechaVenta) return false;
+  return Date.now() - prenda.fechaVenta.getTime() < 24 * HORA_MS;
 }
 
-// Helper: Obtener tiempo restante si está vendido
-export function tiempoRestanteVenta(producto) {
-  if (!producto.sold || !producto.sold.ts) return null;
-  const diff = new Date() - new Date(producto.sold.ts);
-  const horas = Math.floor(diff / (1000 * 60 * 60));
-  const minutos = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  return {
-    horas,
-    minutos,
-    texto: horas > 0 ? `${horas}h ${minutos}m` : `${minutos}m`
-  };
+// ¿Debe mostrarse en el catálogo?
+//  - No vendida: sí.
+//  - Vendida hace menos de 24h: sí (con overlay VENDIDO).
+//  - Vendida hace 24h o más: no.
+export function visibleEnCatalogo(prenda) {
+  if (!prenda || !prenda.vendido) return true;
+  if (!prenda.fechaVenta) return true;
+  return Date.now() - prenda.fechaVenta.getTime() < 24 * HORA_MS;
 }
 
-// Exportar helpers útiles para el HTML
-export { formatVentaFecha, estaVendidoHoy, tiempoRestanteVenta };
+// Horas transcurridas desde la venta (o null)
+export function horasDesdeVenta(prenda) {
+  if (!prenda || !prenda.fechaVenta) return null;
+  return (Date.now() - prenda.fechaVenta.getTime()) / HORA_MS;
+}
+
+export { aFecha };
