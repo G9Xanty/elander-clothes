@@ -944,8 +944,8 @@
 
     // ===== FUNCIÓN WHATSAPP =====
     function whatsappBuy(productName) {
-      const message = `Hola!%20me%20interesa%20la%20prenda,%20${productName}`;
-      const whatsappUrl = `https://wa.me/87720047?text=${message}`;
+      const mensaje = `Hola! me interesa la prenda, ${productName}`;
+      const whatsappUrl = `https://wa.me/50687720047?text=${encodeURIComponent(mensaje)}`;
       window.open(whatsappUrl, '_blank');
     }
 
