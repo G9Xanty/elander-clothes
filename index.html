@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Elander - CLOSET</title>
 
   <!-- Fuentes pixeladas de Google Fonts -->
@@ -203,6 +203,10 @@
       display: block;
     }
 
+    button, .btn-retro, .btn-whatsapp, .btn-manual, .modal-close, .modal-thumbnail {
+      touch-action: manipulation;
+    }
+
     /* ===== BOTONES ===== */
     .btn-retro {
       display: inline-block;
@@ -220,6 +224,7 @@
       transition: all 0.1s ease;
       min-width: 100%;
       text-align: center;
+      touch-action: manipulation;
     }
 
     .btn-retro:hover { background: var(--secondary-color); border-color: var(--secondary-color); }
@@ -418,6 +423,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      cursor: zoom-in;
     }
 
     .modal-thumbnails {
@@ -586,6 +592,110 @@
     .modal-whatsapp-btn:active {
       transform: translate(2px, 2px);
       box-shadow: inset 2px 2px 0 var(--bg-color);
+    }
+
+    /* ===== VISOR DE IMAGEN (LIGHTBOX) CON ZOOM ===== */
+    .image-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.96);
+      z-index: 500;
+      display: none;
+      flex-direction: column;
+      color: var(--text-color);
+      font-family: 'Press Start 2P', cursive, sans-serif;
+    }
+
+    .image-lightbox.active { display: flex; }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(0,0,0,0.75);
+      border-bottom: 2px solid var(--border-color);
+      position: relative;
+      z-index: 2;
+    }
+
+    .lightbox-counter {
+      font-size: 0.55rem;
+      color: var(--muted-color);
+      letter-spacing: 1px;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .lightbox-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 10px;
+      background: #1a1a1a;
+      color: var(--text-color);
+      border: 2px solid var(--primary-color);
+      font-family: 'Press Start 2P', cursive, sans-serif;
+      font-size: 0.7rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .lightbox-btn:hover { background: var(--primary-color); color: var(--bg-color); }
+    .lightbox-btn:active { transform: translate(1px, 1px); }
+
+    .lightbox-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      touch-action: none; /* controlamos pinch/pan dentro del visor */
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+
+    .lightbox-stage.dragging { cursor: grabbing; }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transform-origin: center center;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .lightbox-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10px;
+      text-align: center;
+      font-size: 0.42rem;
+      color: #bfbfbf;
+      line-height: 1.8;
+      padding: 0 10px;
+      pointer-events: none;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    @media (max-width: 640px) {
+      .lightbox-btn { min-width: 42px; min-height: 42px; font-size: 0.62rem; padding: 8px; }
+      .lightbox-counter { font-size: 0.48rem; }
+      .lightbox-hint { font-size: 0.38rem; }
     }
 
     /* RESPONSIVE: APILAR EN MÓVILES */
@@ -937,6 +1047,22 @@
       });
     }
 
+    let currentModalImages = [];
+    let currentModalImageIndex = 0;
+    window.currentModalImageIndex = 0;
+
+    function openImageAt(index) {
+      if (!currentModalImages.length) return;
+      currentModalImageIndex = Math.max(0, Math.min(index, currentModalImages.length - 1));
+      window.currentModalImageIndex = currentModalImageIndex;
+      changeMainImage(currentModalImages[currentModalImageIndex]);
+      openLightbox(currentModalImages, currentModalImageIndex);
+    }
+
+    function openCurrentModalImage() {
+      openImageAt(currentModalImageIndex || 0);
+    }
+
     // ===== ABRIR MODAL FICHA PRODUCTO =====
     function openProductModal(index) {
       const product = productData[index];
@@ -949,6 +1075,9 @@
 
       const imgs = (product.imgs && product.imgs.length ? product.imgs : [product.img]).map(optimizarImagenCloudinary);
       const mainImg = imgs[0] || '';
+      currentModalImages = imgs.slice();
+      currentModalImageIndex = 0;
+      window.currentModalImageIndex = 0;
 
       // Construir galería de fotos (columna izquierda)
       let thumbnails = '';
@@ -956,7 +1085,7 @@
         const activeClass = i === 0 ? 'class="modal-thumbnail active"' : 'class="modal-thumbnail"';
         thumbnails += `
           <img ${activeClass} src="${escaparHTML(img)}" alt="${escaparHTML(product.name)} miniatura ${i+1}" loading="lazy" decoding="async"
-               onclick="changeMainImage('${escaparHTML(img)}')">
+               data-index="${i}" onclick="openImageAt(${i})">
         `;
       });
 
@@ -991,7 +1120,7 @@
       const modalHTML = `
         <div class="modal-gallery">
           <div class="modal-main-image">
-            <img src="${escaparHTML(mainImg)}" id="main-image" alt="${nombreSeguro}" decoding="async">
+            <img src="${escaparHTML(mainImg)}" id="main-image" alt="${nombreSeguro}" decoding="async" onclick="openCurrentModalImage()" style="cursor:zoom-in;">
           </div>
           <div class="modal-thumbnails" id="thumbnails">
             ${thumbnails}
@@ -1041,6 +1170,295 @@
       }
     }
 
+    // ===== VISOR DE IMAGEN (LIGHTBOX) CON ZOOM =====
+    const lightbox = {
+      images: [],
+      index: 0,
+      scale: 1,
+      x: 0,
+      y: 0,
+      pointers: new Map(),
+      pinchStartDist: 0,
+      pinchStartScale: 1,
+      pinchStartX: 0,
+      pinchStartY: 0,
+      pinchMid: null,
+      lastTap: 0,
+      dragging: false,
+      dragStart: null,
+      moved: false
+    };
+
+    function lbEls() {
+      return {
+        root: document.getElementById('image-lightbox'),
+        img: document.getElementById('lightbox-img'),
+        stage: document.getElementById('lightbox-stage'),
+        counter: document.getElementById('lightbox-counter'),
+        prev: document.getElementById('lightbox-prev'),
+        next: document.getElementById('lightbox-next'),
+        close: document.getElementById('lightbox-close')
+      };
+    }
+
+    function lbClampPan() {
+      const { stage, img } = lbEls();
+      if (!stage || !img || !img.naturalWidth) return;
+      const rect = stage.getBoundingClientRect();
+      const baseW = Math.min(rect.width, rect.height * (img.naturalWidth / img.naturalHeight));
+      const baseH = baseW * (img.naturalHeight / img.naturalWidth);
+      // usar tamaño real renderizado del img
+      const imgRect = img.getBoundingClientRect();
+      // límites basados en el tamaño base (sin transform actual)
+      const baseDisplayW = img.offsetWidth * lightbox.scale;
+      const baseDisplayH = img.offsetHeight * lightbox.scale;
+      const maxX = Math.max(0, (baseDisplayW - rect.width) / 2);
+      const maxY = Math.max(0, (baseDisplayH - rect.height) / 2);
+      lightbox.x = Math.min(maxX, Math.max(-maxX, lightbox.x));
+      lightbox.y = Math.min(maxY, Math.max(-maxY, lightbox.y));
+    }
+
+    function lbApply() {
+      const { img } = lbEls();
+      if (!img) return;
+      lbClampPan();
+      img.style.transform = `translate(${lightbox.x}px, ${lightbox.y}px) scale(${lightbox.scale})`;
+    }
+
+    function lbResetTransform() {
+      lightbox.scale = 1;
+      lightbox.x = 0;
+      lightbox.y = 0;
+      lightbox.pointers.clear();
+      lightbox.pinchMid = null;
+      lightbox.dragStart = null;
+      const { img, stage } = lbEls();
+      if (img) img.style.transform = 'translate(0px, 0px) scale(1)';
+      if (stage) stage.classList.remove('dragging');
+    }
+
+    function lbUpdateCounter() {
+      const { counter, prev, next } = lbEls();
+      const total = lightbox.images.length || 1;
+      if (counter) counter.textContent = (lightbox.index + 1) + ' / ' + total;
+      const multi = lightbox.images.length > 1;
+      if (prev) prev.style.visibility = multi ? 'visible' : 'hidden';
+      if (next) next.style.visibility = multi ? 'visible' : 'hidden';
+    }
+
+    function lbShow(index) {
+      const { img } = lbEls();
+      if (!img || !lightbox.images.length) return;
+      const total = lightbox.images.length;
+      lightbox.index = ((index % total) + total) % total;
+      lbResetTransform();
+      img.src = lightbox.images[lightbox.index];
+      lbUpdateCounter();
+    }
+
+    function openLightbox(images, index) {
+      const { root } = lbEls();
+      if (!root) return;
+      const list = Array.isArray(images) ? images.filter(Boolean) : [];
+      lightbox.images = list.length ? list : (images ? [images] : []);
+      if (!lightbox.images.length) return;
+      lightbox.index = Math.max(0, Math.min(index || 0, lightbox.images.length - 1));
+      root.classList.add('active');
+      root.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      lbShow(lightbox.index);
+    }
+
+    function closeLightbox() {
+      const { root, img } = lbEls();
+      if (!root) return;
+      root.classList.remove('active');
+      root.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      lbResetTransform();
+      if (img) img.removeAttribute('src');
+      lightbox.images = [];
+      lightbox.pointers.clear();
+    }
+
+    function lbStep(dir) {
+      if (lightbox.images.length < 2) return;
+      lbShow(lightbox.index + dir);
+    }
+
+    function lbDistance(a, b) {
+      const dx = a.clientX - b.clientX;
+      const dy = a.clientY - b.clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    function lbMidpoint(a, b) {
+      return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+    }
+
+    function lbSetScale(newScale, center) {
+      const { stage } = lbEls();
+      const min = 1;
+      const max = 4;
+      const old = lightbox.scale;
+      const next = Math.min(max, Math.max(min, newScale));
+      if (!stage) { lightbox.scale = next; lbApply(); return; }
+      if (center && old > 0) {
+        const rect = stage.getBoundingClientRect();
+        const cx = center.x - (rect.left + rect.width / 2);
+        const cy = center.y - (rect.top + rect.height / 2);
+        const ratio = next / old;
+        lightbox.x = cx - (cx - lightbox.x) * ratio;
+        lightbox.y = cy - (cy - lightbox.y) * ratio;
+      }
+      lightbox.scale = next;
+      if (lightbox.scale === 1) { lightbox.x = 0; lightbox.y = 0; }
+      lbApply();
+    }
+
+    function lbOnPointerDown(e) {
+      const { stage } = lbEls();
+      if (!stage) return;
+      if (e.target.closest('.lightbox-btn')) return;
+      stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+      lightbox.pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+      lightbox.moved = false;
+
+      if (lightbox.pointers.size === 2) {
+        const pts = [...lightbox.pointers.values()];
+        lightbox.pinchStartDist = lbDistance(pts[0], pts[1]);
+        lightbox.pinchStartScale = lightbox.scale;
+        lightbox.pinchStartX = lightbox.x;
+        lightbox.pinchStartY = lightbox.y;
+        lightbox.pinchMid = lbMidpoint(pts[0], pts[1]);
+        lightbox.dragStart = null;
+        return;
+      }
+
+      if (lightbox.pointers.size === 1) {
+        lightbox.dragStart = { x: e.clientX, y: e.clientY, baseX: lightbox.x, baseY: lightbox.y };
+      }
+    }
+
+    function lbOnPointerMove(e) {
+      const { stage } = lbEls();
+      if (!stage || !lightbox.pointers.has(e.pointerId)) return;
+      lightbox.pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+
+      if (lightbox.pointers.size === 2) {
+        const pts = [...lightbox.pointers.values()];
+        const dist = lbDistance(pts[0], pts[1]);
+        const mid = lbMidpoint(pts[0], pts[1]);
+        if (lightbox.pinchStartDist > 0) {
+          const ratio = dist / lightbox.pinchStartDist;
+          const targetScale = lightbox.pinchStartScale * ratio;
+          // aplicar escala alrededor del punto medio
+          const oldScale = lightbox.scale;
+          const min = 1, max = 4;
+          const next = Math.min(max, Math.max(min, targetScale));
+          const rect = stage.getBoundingClientRect();
+          const mid0 = lightbox.pinchMid || mid;
+          const cx = mid.x - (rect.left + rect.width / 2);
+          const cy = mid.y - (rect.top + rect.height / 2);
+          const cx0 = mid0.x - (rect.left + rect.width / 2);
+          const cy0 = mid0.y - (rect.top + rect.height / 2);
+          // mover con el punto medio + zoom
+          const appliedRatio = next / lightbox.pinchStartScale;
+          lightbox.x = lightbox.pinchStartX + (mid.x - mid0.x) + cx0 - (cx0 - lightbox.pinchStartX) * appliedRatio;
+          lightbox.y = lightbox.pinchStartY + (mid.y - mid0.y) + cy0 - (cy0 - lightbox.pinchStartY) * appliedRatio;
+          lightbox.scale = next;
+          if (lightbox.scale === 1) { lightbox.x = 0; lightbox.y = 0; }
+          lbApply();
+        }
+        lightbox.moved = true;
+        return;
+      }
+
+      if (lightbox.pointers.size === 1 && lightbox.dragStart && lightbox.scale > 1) {
+        const dx = e.clientX - lightbox.dragStart.x;
+        const dy = e.clientY - lightbox.dragStart.y;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) lightbox.moved = true;
+        lightbox.x = lightbox.dragStart.baseX + dx;
+        lightbox.y = lightbox.dragStart.baseY + dy;
+        stage.classList.add('dragging');
+        lbApply();
+      }
+    }
+
+    function lbOnPointerUp(e) {
+      const { stage } = lbEls();
+      lightbox.pointers.delete(e.pointerId);
+      if (lightbox.pointers.size < 2) {
+        lightbox.pinchStartDist = 0;
+        lightbox.pinchMid = null;
+      }
+      if (lightbox.pointers.size === 1) {
+        // seguir con el puntero restante para no saltar
+        const remaining = [...lightbox.pointers.values()][0];
+        lightbox.dragStart = { x: remaining.clientX, y: remaining.clientY, baseX: lightbox.x, baseY: lightbox.y };
+      } else {
+        lightbox.dragStart = null;
+        if (stage) stage.classList.remove('dragging');
+      }
+    }
+
+    function lbOnDoubleTap(clientX, clientY) {
+      if (lightbox.scale > 1) {
+        lbSetScale(1, { x: clientX, y: clientY });
+      } else {
+        lbSetScale(2.5, { x: clientX, y: clientY });
+      }
+    }
+
+    function initLightbox() {
+      const { root, stage, prev, next, close } = lbEls();
+      if (!root || !stage || root.dataset.ready === '1') return;
+      root.dataset.ready = '1';
+
+      close.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
+      prev.addEventListener('click', (e) => { e.stopPropagation(); lbStep(-1); });
+      next.addEventListener('click', (e) => { e.stopPropagation(); lbStep(1); });
+
+      // Cerrar solo con el botón X / Escape (evita cierres accidentales al tocar/zoom).
+
+      stage.addEventListener('pointerdown', lbOnPointerDown);
+      stage.addEventListener('pointermove', lbOnPointerMove);
+      stage.addEventListener('pointerup', lbOnPointerUp);
+      stage.addEventListener('pointercancel', lbOnPointerUp);
+      stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && e.buttons === 0) lbOnPointerUp(e); });
+
+      // Doble toque / doble click para zoom
+      stage.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        lbOnDoubleTap(e.clientX, e.clientY);
+      });
+
+      // Soporte táctil extra para doble tap (iOS/Android más fiable)
+      let lastTouchEnd = 0;
+      stage.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const now = Date.now();
+        if (now - lastTouchEnd < 300) {
+          const t = e.changedTouches[0];
+          lbOnDoubleTap(t.clientX, t.clientY);
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      // Evitar scroll/gesto nativo dentro del visor
+      stage.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+
+      // Teclado
+      document.addEventListener('keydown', (e) => {
+        const isOpen = root.classList.contains('active');
+        if (!isOpen) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') lbStep(-1);
+        if (e.key === 'ArrowRight') lbStep(1);
+      });
+    }
+
     // ===== CERRAR MODAL =====
     function closeProductModal() {
       const modal = document.getElementById('product-modal');
@@ -1075,12 +1493,15 @@
     window.openProductModal = openProductModal;
     window.closeProductModal = closeProductModal;
     window.changeMainImage = changeMainImage;
+    window.openImageAt = openImageAt;
+    window.openCurrentModalImage = openCurrentModalImage;
     window.whatsappBuy = whatsappBuy;
     window.openManual = openManual;
     window.closeManual = closeManual;
 
     // ===== INICIALIZAR CUANDO CARGA LA PÁGINA =====
     document.addEventListener('DOMContentLoaded', async function() {
+      initLightbox();
       const desdeFirebase = await cargarDesdeFirebase();
 
       try {
@@ -1102,6 +1523,22 @@
       });
     });
   </script>
+
+  <!-- Visor de imagen (lightbox) con zoom -->
+  <div class="image-lightbox" id="image-lightbox" aria-hidden="true">
+    <div class="lightbox-bar">
+      <button class="lightbox-btn" id="lightbox-prev" type="button" aria-label="Foto anterior">&#9664;</button>
+      <div class="lightbox-counter" id="lightbox-counter">1 / 1</div>
+      <div class="lightbox-actions">
+        <button class="lightbox-btn" id="lightbox-next" type="button" aria-label="Foto siguiente">&#9654;</button>
+        <button class="lightbox-btn" id="lightbox-close" type="button" aria-label="Cerrar visor">X</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-img" src="" alt="Foto de prenda ampliada" />
+      <div class="lightbox-hint">Pellizca o doble toque para zoom · Arrastra para mover</div>
+    </div>
+  </div>
 
   <!-- Modal Manual de Venta -->
   <div class="manual-modal" id="manual-modal" role="dialog" aria-modal="true" aria-labelledby="manual-title" onclick="if(event.target===this) closeManual()">
