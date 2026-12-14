@@ -449,38 +449,61 @@
       color: var(--primary-color);
       text-transform: uppercase;
       letter-spacing: 2px;
-      margin-bottom: 8px;
+      line-height: 1.35;
+      padding-right: 36px;
+      margin: 0 0 16px;
     }
 
     .modal-product-price {
-      font-size: 1.2rem;
+      font-size: 1.3rem;
       color: var(--accent-color);
       font-weight: bold;
-      margin-bottom: 24px;
-      display: inline-block;
+      letter-spacing: 1px;
+      margin: 0 0 28px;
+      display: block;
     }
 
     /* ESPECIFICACIONES */
     .modal-specs {
       background: var(--bg-color);
-      padding: 16px 20px;
+      padding: 18px 20px;
       border-top: 2px solid var(--primary-color);
       border-bottom: 2px solid var(--primary-color);
     }
 
     .specs-row {
       display: flex;
+      align-items: flex-start;
       justify-content: space-between;
-      margin: 8px 0;
+      gap: 14px;
+      margin: 10px 0;
       font-size: 0.7rem;
+      line-height: 1.8;
     }
 
     .specs-label {
       color: var(--muted-color);
+      flex-shrink: 0;
     }
 
     .specs-value {
       color: var(--text-color);
+      flex: 1;
+      text-align: right;
+      white-space: pre-line;
+      line-height: 1.9;
+      word-break: break-word;
+    }
+
+    /* La lista de especificaciones va debajo de su etiqueta, alineada a la izquierda */
+    .specs-row-block {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .specs-row-block .specs-value {
+      width: 100%;
+      text-align: left;
     }
 
     /* BOTÓN WHATSPAPP */
@@ -672,6 +695,36 @@
 
     let productData = fallbackData.slice();
 
+    // ===== FORMATO DE PRECIO (colones) =====
+    // 10000 -> "₡10.000"  |  "₡89.000" -> "₡89.000"
+    function formatearPrecio(valor) {
+      if (valor === null || valor === undefined || valor === '') return '';
+      let numero;
+      if (typeof valor === 'number' && Number.isFinite(valor)) {
+        numero = Math.round(valor);
+      } else {
+        const digitos = String(valor).replace(/[^\d]/g, '');
+        if (!digitos) return String(valor);
+        numero = Number(digitos);
+      }
+      return '₡' + numero
+        .toLocaleString('es-CR', { maximumFractionDigits: 0 })
+        .replace(/[\s\u00a0\u202f]/g, '.');
+    }
+
+    // Convierte "A • B • C" en una lista con viñetas y saltos de línea
+    function especificacionesConSaltos(specs) {
+      const texto = String(specs || '').trim();
+      if (!texto) return '';
+      if (texto.includes('\n')) return texto;
+      return texto
+        .split('•')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => '• ' + s)
+        .join('\n');
+    }
+
     // ===== CARGAR CATÁLOGO REAL DESDE FIREBASE =====
     async function cargarDesdeFirebase() {
       try {
@@ -691,14 +744,14 @@
             const principal = fotos[0] || 'https://via.placeholder.com/400x500/2c3e50/ecf0f1?text=Sin+Foto';
             return {
               name: p.nombre || 'Prenda',
-              price: p.precio || '',
+              price: formatearPrecio(p.precio),
               img: principal,
               imgs: fotos.length ? fotos : [principal],
               specs: [
-                p.talla ? 'Talla: ' + p.talla : '',
-                p.marca ? 'Marca: ' + p.marca : '',
-                p.detalles || ''
-              ].filter(Boolean).join(' • '),
+                p.talla ? '• Talla: ' + p.talla : '',
+                p.marca ? '• Marca: ' + p.marca : '',
+                p.detalles ? '• ' + p.detalles : ''
+              ].filter(Boolean).join('\n'),
               vendido: !!p.vendido,
               fechaVenta: p.fechaVenta || null
             };
@@ -735,7 +788,7 @@
           </div>
           <div class="product-info">
             <h3 class="product-name">${product.name}</h3>
-            <p class="product-price">${product.price}</p>
+            <p class="product-price">${formatearPrecio(product.price)}</p>
             <button class="btn-retro" onclick="openProductModal(${index})">Ver detalles</button>
           </div>
         `;
@@ -779,7 +832,7 @@
           
           <h2 class="modal-product-name" id="modal-product-name">${product.name}</h2>
           
-          <p class="modal-product-price" id="modal-product-price">${product.price}</p>
+          <p class="modal-product-price" id="modal-product-price">${formatearPrecio(product.price)}</p>
           
           <div class="modal-specs" id="modal-specs">
             <div class="specs-row">
@@ -788,11 +841,11 @@
             </div>
             <div class="specs-row">
               <span class="specs-label">Precio:</span>
-              <span class="specs-value">${product.price}</span>
+              <span class="specs-value">${formatearPrecio(product.price)}</span>
             </div>
-            <div class="specs-row">
+            <div class="specs-row specs-row-block">
               <span class="specs-label">Especificaciones:</span>
-              <span class="specs-value">${product.specs}</span>
+              <span class="specs-value">${especificacionesConSaltos(product.specs)}</span>
             </div>
           </div>
           

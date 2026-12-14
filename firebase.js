@@ -67,8 +67,10 @@ export async function addPrenda(prenda) {
   asegurarConfig();
 
   const nombre = (prenda.nombre || "").trim();
-  const precio = (prenda.precio || "").trim();
-  if (!nombre || !precio) {
+  const precioTexto = String(prenda.precio ?? "").trim();
+  const soloNumero = precioTexto.replace(/[^\d]/g, "");
+  const precio = Number(soloNumero);
+  if (!nombre || !soloNumero || !Number.isFinite(precio)) {
     throw new Error("Nombre y precio son obligatorios.");
   }
 
@@ -78,7 +80,7 @@ export async function addPrenda(prenda) {
 
   const ref = await addDoc(collection(db, COLECCION), {
     nombre,
-    precio,
+    precio: Math.round(precio),
     talla: (prenda.talla || "").trim(),
     marca: (prenda.marca || "").trim(),
     detalles: (prenda.detalles || "").trim(),

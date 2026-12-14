@@ -19,6 +19,7 @@
     h2 { color:var(--green); font-size:0.85rem; margin-bottom:16px; text-align:center; }
     h3 { color:var(--txt); font-size:0.7rem; margin:22px 0 10px; }
     label { display:block; font-size:0.55rem; color:var(--muted); margin:10px 0 4px; }
+    .hint { display:block; font-size:0.42rem; color:var(--muted); margin-top:5px; line-height:1.8; }
 
     input, textarea { width:100%; padding:12px; background:var(--bg); border:2px solid var(--border); color:var(--txt); font-family:'Press Start 2P', cursive; font-size:0.6rem; }
     input:focus, textarea:focus { outline:none; border-color:var(--green); }
@@ -102,8 +103,9 @@
 
         <div class="row">
           <div>
-            <label for="precio">Precio *</label>
-            <input id="precio" required placeholder="₡89.000" />
+            <label for="precio">Precio (₡) *</label>
+            <input id="precio" type="number" min="0" step="1" inputmode="numeric" required placeholder="10000" />
+            <small class="hint">Solo números, sin símbolos. Ej: 10000 → ₡10.000</small>
           </div>
           <div>
             <label for="talla">Talla</label>
@@ -322,6 +324,22 @@
       ));
     }
 
+    // Precio en colones: 10000 -> ₡10.000
+    function formatearPrecio(valor) {
+      if (valor === null || valor === undefined || valor === "") return "";
+      let numero;
+      if (typeof valor === "number" && Number.isFinite(valor)) {
+        numero = Math.round(valor);
+      } else {
+        const digitos = String(valor).replace(/[^\d]/g, "");
+        if (!digitos) return String(valor);
+        numero = Number(digitos);
+      }
+      return "₡" + numero
+        .toLocaleString("es-CR", { maximumFractionDigits: 0 })
+        .replace(/[\s\u00a0\u202f]/g, ".");
+    }
+
     function fechaTexto(d) {
       if (!d) return "";
       const dd = String(d.getDate()).padStart(2, "0");
@@ -361,7 +379,7 @@
             ${foto ? `<img src="${escapar(foto)}" alt="${escapar(p.nombre)}">` : ""}
             <div class="info">
               <div class="nombre">${escapar(p.nombre)}</div>
-              <div class="precio">${escapar(p.precio)}</div>
+              <div class="precio">${escapar(formatearPrecio(p.precio))}</div>
               <div class="detalle">${escapar([p.talla, p.marca].filter(Boolean).join(" · "))}</div>
               ${estado}
               <div class="acciones">
