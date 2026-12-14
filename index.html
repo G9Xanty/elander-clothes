@@ -840,11 +840,12 @@
     }
 
     // Optimiza imágenes de Cloudinary: WebP/AVIF automático, calidad auto, ancho 600px.
-    // No afecta URLs que no sean de Cloudinary.
+    // No afecta URLs que no sean de Cloudinary. Idempotente (no duplica la transformación).
     function optimizarImagenCloudinary(url) {
       const u = String(url || '').trim();
       if (!u) return u;
       if (u.includes('res.cloudinary.com') && u.includes('/upload/')) {
+        if (u.includes('/upload/f_auto,q_auto,w_600/')) return u;
         return u.replace('/upload/', '/upload/f_auto,q_auto,w_600/');
       }
       return u;
